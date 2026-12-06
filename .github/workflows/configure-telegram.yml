@@ -1,0 +1,96 @@
+name: Configure Telegram orders
+
+on:
+  workflow_dispatch:
+
+jobs:
+  configure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Configure Telegram recipient on VPS
+        shell: bash
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_ADMIN_CHAT_ID: ${{ secrets.TELEGRAM_ADMIN_CHAT_ID }}
+        run: |
+          set -Eeuo pipefail
+          if [[ -z "$VPS_SSH_KEY" || -z "$TELEGRAM_BOT_TOKEN" ]]; then
+            echo "Add the VPS_SSH_KEY and TELEGRAM_BOT_TOKEN repository secrets first."
+            exit 1
+          fi
+          printf '%s\n' "$VPS_SSH_KEY" > "$RUNNER_TEMP/deploy_key"
+          chmod 600 "$RUNNER_TEMP/deploy_key"
+          ssh-keyscan -T 20 136.234.157.184 > "$RUNNER_TEMP/known_hosts"
+
+          if [[ -z "$TELEGRAM_ADMIN_CHAT_ID" ]]; then
+            TELEGRAM_ADMIN_CHAT_ID="$(python3 - <<'PY'
+          import json
+          import os
+          import sys
+          import urllib.request
+
+          token = os.environ["TELEGRAM_BOT_TOKEN"]
+          request = urllib.request.Request(
+              f"https://api.telegram.org/bot{token}/getUpdates",
+              data=json.dumps({"timeout": 0, "allowed_updates": ["message"]}).encode(),
+              headers={"Content-Type": "application/json"},
+          )
+          with urllib.request.urlopen(request, timeout=20) as response:
+              data = json.load(response)
+          if not data.get("ok"):
+              raise SystemExit("Telegram getUpdates failed: " + data.get("description", "unknown error"))
+
+          chats = {}
+          for update in data.get("result", []):
+              message = update.get("message") or {}
+              chat = message.get("chat") or {}
+              if chat.get("type") == "private" and chat.get("id") is not None:
+                  chats[str(chat["id"])] = chat
+
+          if len(chats) == 1:
+              print(next(iter(chats)))
+          elif not chats:
+              print("No private chats found. Open the bot in Telegram, press Start, then run this workflow again.", file=sys.stderr)
+              raise SystemExit(2)
+          else:
+              print("Several private chats found. Add TELEGRAM_ADMIN_CHAT_ID as a repository secret, then run again.", file=sys.stderr)
+              for chat_id, chat in chats.items():
+                  print(f"Chat ID: {chat_id}; name: {chat.get('first_name', '')}; username: @{chat.get('username', '')}", file=sys.stderr)
+              raise SystemExit(3)
+          PY
+          )"
+          fi
+
+          if [[ ! "$TELEGRAM_ADMIN_CHAT_ID" =~ ^-?[0-9]+$ ]]; then
+            echo "Telegram returned an invalid chat ID."
+            exit 1
+          fi
+
+          umask 077
+          printf 'BOT_TOKEN=%s\nADMIN_CHAT_ID=%s\nPORT=3000\n' \
+            "$TELEGRAM_BOT_TOKEN" "$TELEGRAM_ADMIN_CHAT_ID" > "$RUNNER_TEMP/kirilenko-stroy.env"
+          scp -i "$RUNNER_TEMP/deploy_key" \
+            -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" \
+            -o StrictHostKeyChecking=yes \
+            -o BatchMode=yes \
+            -o ConnectTimeout=20 \
+            "$RUNNER_TEMP/kirilenko-stroy.env" \
+            root@136.234.157.184:/etc/kirilenko-stroy.env
+          ssh -i "$RUNNER_TEMP/deploy_key" \
+            -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" \
+            -o StrictHostKeyChecking=yes \
+            -o BatchMode=yes \
+            -o ConnectTimeout=20 \
+            root@136.234.157.184 \
+            "chmod 600 /etc/kirilenko-stroy.env && chown root:root /etc/kirilenko-stroy.env && systemctl restart kirilenko-stroy.service && systemctl is-active kirilenko-stroy.service"
+
+      - name: Send clearly marked test order
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          curl -fsSL --max-time 25 https://kirilenko-stroy.ru/api/orders \
+            -H 'Content-Type: application/json' \
+            --data '{"customer":{"name":"Тест настройки","phone":"+79990000000","address":"Тестовый адрес, не обрабатывать","comment":"Автоматическая проверка после настройки VPS. Это не реальный заказ."},"items":[{"name":"Песок — Вознесеновка","quantity":1}]}'
+          echo
