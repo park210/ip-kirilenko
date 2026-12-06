@@ -46,7 +46,7 @@ jobs:
           needed=true
           if ssh -i /tmp/kirilenko-deploy_key \
             -o UserKnownHostsFile=/tmp/kirilenko-known_hosts \
-            -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 \
+            -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 -o ConnectionAttempts=3 \
             root@136.234.157.184 \
             "test -s /etc/letsencrypt/live/kirilenko-stroy/fullchain.pem && test -s /etc/letsencrypt/live/kirilenko-stroy/privkey.pem && openssl x509 -checkend 2592000 -noout -in /etc/letsencrypt/live/kirilenko-stroy/fullchain.pem"; then
             needed=false
@@ -75,7 +75,7 @@ jobs:
           printf '%s' "$CERTBOT_VALIDATION" | ssh \
             -i /tmp/kirilenko-deploy_key \
             -o UserKnownHostsFile=/tmp/kirilenko-known_hosts \
-            -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 \
+            -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 -o ConnectionAttempts=3 \
             root@136.234.157.184 \
             "umask 022; mkdir -p /var/www/letsencrypt/.well-known/acme-challenge; cat > /var/www/letsencrypt/.well-known/acme-challenge/$CERTBOT_TOKEN"
           AUTH_HOOK
@@ -84,7 +84,7 @@ jobs:
           set -Eeuo pipefail
           ssh -i /tmp/kirilenko-deploy_key \
             -o UserKnownHostsFile=/tmp/kirilenko-known_hosts \
-            -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 \
+            -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 -o ConnectionAttempts=3 \
             root@136.234.157.184 \
             "rm -f /var/www/letsencrypt/.well-known/acme-challenge/$CERTBOT_TOKEN"
           CLEANUP_HOOK
@@ -97,28 +97,28 @@ jobs:
           set -Eeuo pipefail
           ssh -i /tmp/kirilenko-deploy_key \
             -o UserKnownHostsFile=/tmp/kirilenko-known_hosts \
-            -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 \
+            -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 -o ConnectionAttempts=3 \
             root@136.234.157.184 \
             "mkdir -p /var/www/letsencrypt/.well-known/acme-challenge && cp /etc/nginx/sites-available/kirilenko-stroy /tmp/kirilenko-stroy.nginx.backup"
           scp -i /tmp/kirilenko-deploy_key \
             -o UserKnownHostsFile=/tmp/kirilenko-known_hosts \
-            -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 \
+            -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 -o ConnectionAttempts=3 \
             deploy/kirilenko-stroy.nginx.conf \
             root@136.234.157.184:/etc/nginx/sites-available/kirilenko-stroy
           if ! ssh -i /tmp/kirilenko-deploy_key \
             -o UserKnownHostsFile=/tmp/kirilenko-known_hosts \
-            -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 \
+            -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 -o ConnectionAttempts=3 \
             root@136.234.157.184 "nginx -t"; then
             ssh -i /tmp/kirilenko-deploy_key \
               -o UserKnownHostsFile=/tmp/kirilenko-known_hosts \
-              -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 \
+              -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 -o ConnectionAttempts=3 \
               root@136.234.157.184 \
               "cp /tmp/kirilenko-stroy.nginx.backup /etc/nginx/sites-available/kirilenko-stroy && nginx -t"
             exit 1
           fi
           ssh -i /tmp/kirilenko-deploy_key \
             -o UserKnownHostsFile=/tmp/kirilenko-known_hosts \
-            -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 \
+            -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 -o ConnectionAttempts=3 \
             root@136.234.157.184 "systemctl reload nginx"
           curl -fsSL --max-time 20 --resolve kirilenko-stroy.ru:80:136.234.157.184 \
             http://kirilenko-stroy.ru/api/health || \
@@ -150,33 +150,33 @@ jobs:
           cat /tmp/kirilenko-certificates.tar.gz | ssh \
             -i /tmp/kirilenko-deploy_key \
             -o UserKnownHostsFile=/tmp/kirilenko-known_hosts \
-            -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 \
+            -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 -o ConnectionAttempts=3 \
             root@136.234.157.184 \
             "set -Eeuo pipefail; tar -xzf - -C /etc/letsencrypt; openssl x509 -in /etc/letsencrypt/live/kirilenko-stroy/fullchain.pem -noout -subject -issuer -dates"
           ssh -i /tmp/kirilenko-deploy_key \
             -o UserKnownHostsFile=/tmp/kirilenko-known_hosts \
-            -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 \
+            -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 -o ConnectionAttempts=3 \
             root@136.234.157.184 \
             "cp /etc/nginx/sites-available/kirilenko-stroy /tmp/kirilenko-stroy.nginx.backup"
           scp -i /tmp/kirilenko-deploy_key \
             -o UserKnownHostsFile=/tmp/kirilenko-known_hosts \
-            -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 \
+            -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 -o ConnectionAttempts=3 \
             deploy/kirilenko-stroy.ssl.nginx.conf \
             root@136.234.157.184:/etc/nginx/sites-available/kirilenko-stroy
           if ! ssh -i /tmp/kirilenko-deploy_key \
             -o UserKnownHostsFile=/tmp/kirilenko-known_hosts \
-            -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 \
+            -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 -o ConnectionAttempts=3 \
             root@136.234.157.184 "nginx -t"; then
             ssh -i /tmp/kirilenko-deploy_key \
               -o UserKnownHostsFile=/tmp/kirilenko-known_hosts \
-              -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 \
+              -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 -o ConnectionAttempts=3 \
               root@136.234.157.184 \
               "cp /tmp/kirilenko-stroy.nginx.backup /etc/nginx/sites-available/kirilenko-stroy && nginx -t"
             exit 1
           fi
           ssh -i /tmp/kirilenko-deploy_key \
             -o UserKnownHostsFile=/tmp/kirilenko-known_hosts \
-            -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 \
+            -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 -o ConnectionAttempts=3 \
             root@136.234.157.184 \
             "systemctl reload nginx && curl -fsSL --max-time 20 --resolve kirilenko-stroy.ru:443:127.0.0.1 https://kirilenko-stroy.ru/api/health && rm -f /tmp/kirilenko-stroy.nginx.backup"
 
