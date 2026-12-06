@@ -1,0 +1,180 @@
+name: Issue and renew HTTPS certificate
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * 1'
+
+jobs:
+  https:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v4
+
+      - name: Prepare secure VPS connection
+        id: connection
+        shell: bash
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          set -Eeuo pipefail
+          if [[ -z "$VPS_SSH_KEY" ]]; then
+            echo "The VPS_SSH_KEY repository secret is missing."
+            exit 1
+          fi
+          printf '%s\n' "$VPS_SSH_KEY" > /tmp/kirilenko-deploy_key
+          chmod 600 /tmp/kirilenko-deploy_key
+          ssh-keyscan -T 20 136.234.157.184 > /tmp/kirilenko-known_hosts
+
+      - name: Check remaining certificate lifetime
+        id: certificate
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          needed=true
+          if ssh -i /tmp/kirilenko-deploy_key \
+            -o UserKnownHostsFile=/tmp/kirilenko-known_hosts \
+            -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 \
+            root@136.234.157.184 \
+            "test -s /etc/letsencrypt/live/kirilenko-stroy/fullchain.pem && test -s /etc/letsencrypt/live/kirilenko-stroy/privkey.pem && openssl x509 -checkend 2592000 -noout -in /etc/letsencrypt/live/kirilenko-stroy/fullchain.pem"; then
+            needed=false
+            echo "The certificate is valid for at least 30 more days; renewal is not needed."
+          else
+            echo "A new certificate is required."
+          fi
+          echo "needed=$needed" >> "$GITHUB_OUTPUT"
+
+      - name: Install ACME client on GitHub runner
+        if: steps.certificate.outputs.needed == 'true'
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          sudo apt-get update
+          sudo apt-get install -y certbot
+
+      - name: Create remote HTTP challenge hooks
+        if: steps.certificate.outputs.needed == 'true'
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          cat > /tmp/kirilenko-acme-auth.sh <<'AUTH_HOOK'
+          #!/usr/bin/env bash
+          set -Eeuo pipefail
+          printf '%s' "$CERTBOT_VALIDATION" | ssh \
+            -i /tmp/kirilenko-deploy_key \
+            -o UserKnownHostsFile=/tmp/kirilenko-known_hosts \
+            -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 \
+            root@136.234.157.184 \
+            "umask 022; mkdir -p /var/www/letsencrypt/.well-known/acme-challenge; cat > /var/www/letsencrypt/.well-known/acme-challenge/$CERTBOT_TOKEN"
+          AUTH_HOOK
+          cat > /tmp/kirilenko-acme-cleanup.sh <<'CLEANUP_HOOK'
+          #!/usr/bin/env bash
+          set -Eeuo pipefail
+          ssh -i /tmp/kirilenko-deploy_key \
+            -o UserKnownHostsFile=/tmp/kirilenko-known_hosts \
+            -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 \
+            root@136.234.157.184 \
+            "rm -f /var/www/letsencrypt/.well-known/acme-challenge/$CERTBOT_TOKEN"
+          CLEANUP_HOOK
+          chmod 700 /tmp/kirilenko-acme-auth.sh /tmp/kirilenko-acme-cleanup.sh
+
+      - name: Enable HTTP challenge endpoint on VPS
+        if: steps.certificate.outputs.needed == 'true'
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          ssh -i /tmp/kirilenko-deploy_key \
+            -o UserKnownHostsFile=/tmp/kirilenko-known_hosts \
+            -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 \
+            root@136.234.157.184 \
+            "mkdir -p /var/www/letsencrypt/.well-known/acme-challenge && cp /etc/nginx/sites-available/kirilenko-stroy /tmp/kirilenko-stroy.nginx.backup"
+          scp -i /tmp/kirilenko-deploy_key \
+            -o UserKnownHostsFile=/tmp/kirilenko-known_hosts \
+            -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 \
+            deploy/kirilenko-stroy.nginx.conf \
+            root@136.234.157.184:/etc/nginx/sites-available/kirilenko-stroy
+          if ! ssh -i /tmp/kirilenko-deploy_key \
+            -o UserKnownHostsFile=/tmp/kirilenko-known_hosts \
+            -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 \
+            root@136.234.157.184 "nginx -t"; then
+            ssh -i /tmp/kirilenko-deploy_key \
+              -o UserKnownHostsFile=/tmp/kirilenko-known_hosts \
+              -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 \
+              root@136.234.157.184 \
+              "cp /tmp/kirilenko-stroy.nginx.backup /etc/nginx/sites-available/kirilenko-stroy && nginx -t"
+            exit 1
+          fi
+          ssh -i /tmp/kirilenko-deploy_key \
+            -o UserKnownHostsFile=/tmp/kirilenko-known_hosts \
+            -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 \
+            root@136.234.157.184 "systemctl reload nginx"
+          curl -fsSL --max-time 20 http://kirilenko-stroy.ru/api/health
+          echo
+
+      - name: Request certificate from Let's Encrypt
+        if: steps.certificate.outputs.needed == 'true'
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          sudo certbot certonly --manual --preferred-challenges http \
+            --manual-auth-hook /tmp/kirilenko-acme-auth.sh \
+            --manual-cleanup-hook /tmp/kirilenko-acme-cleanup.sh \
+            --manual-public-ip-logging-ok \
+            --server https://acme-v02.api.letsencrypt.org/directory \
+            --cert-name kirilenko-stroy \
+            -d kirilenko-stroy.ru -d www.kirilenko-stroy.ru \
+            --non-interactive --agree-tos --register-unsafely-without-email --no-eff-email
+
+      - name: Install certificate and HTTPS configuration
+        if: steps.certificate.outputs.needed == 'true'
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          sudo tar -C /etc/letsencrypt -czf /tmp/kirilenko-certificates.tar.gz \
+            live/kirilenko-stroy archive/kirilenko-stroy
+          sudo chmod 600 /tmp/kirilenko-certificates.tar.gz
+          cat /tmp/kirilenko-certificates.tar.gz | ssh \
+            -i /tmp/kirilenko-deploy_key \
+            -o UserKnownHostsFile=/tmp/kirilenko-known_hosts \
+            -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 \
+            root@136.234.157.184 \
+            "set -Eeuo pipefail; tar -xzf - -C /etc/letsencrypt; openssl x509 -in /etc/letsencrypt/live/kirilenko-stroy/fullchain.pem -noout -subject -issuer -dates"
+          ssh -i /tmp/kirilenko-deploy_key \
+            -o UserKnownHostsFile=/tmp/kirilenko-known_hosts \
+            -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 \
+            root@136.234.157.184 \
+            "cp /etc/nginx/sites-available/kirilenko-stroy /tmp/kirilenko-stroy.nginx.backup"
+          scp -i /tmp/kirilenko-deploy_key \
+            -o UserKnownHostsFile=/tmp/kirilenko-known_hosts \
+            -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 \
+            deploy/kirilenko-stroy.ssl.nginx.conf \
+            root@136.234.157.184:/etc/nginx/sites-available/kirilenko-stroy
+          if ! ssh -i /tmp/kirilenko-deploy_key \
+            -o UserKnownHostsFile=/tmp/kirilenko-known_hosts \
+            -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 \
+            root@136.234.157.184 "nginx -t"; then
+            ssh -i /tmp/kirilenko-deploy_key \
+              -o UserKnownHostsFile=/tmp/kirilenko-known_hosts \
+              -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 \
+              root@136.234.157.184 \
+              "cp /tmp/kirilenko-stroy.nginx.backup /etc/nginx/sites-available/kirilenko-stroy && nginx -t"
+            exit 1
+          fi
+          ssh -i /tmp/kirilenko-deploy_key \
+            -o UserKnownHostsFile=/tmp/kirilenko-known_hosts \
+            -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 \
+            root@136.234.157.184 \
+            "systemctl reload nginx && curl -fsSL --max-time 20 --resolve kirilenko-stroy.ru:443:127.0.0.1 https://kirilenko-stroy.ru/api/health && rm -f /tmp/kirilenko-stroy.nginx.backup"
+
+      - name: Verify public HTTPS and redirects
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          test "$(curl -sS --max-time 20 -o /dev/null -w '%{http_code}' http://kirilenko-stroy.ru/)" = "308"
+          curl -fsSL --max-time 20 https://kirilenko-stroy.ru/api/health
+          echo
+          curl -fsSL --max-time 20 https://www.kirilenko-stroy.ru/api/health
+          echo
+          curl -fsSL --max-time 20 https://kirilenko-stroy.ru/ | grep -F 'Кириленко-Строй'
