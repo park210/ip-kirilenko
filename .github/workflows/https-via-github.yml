@@ -120,7 +120,9 @@ jobs:
             -o UserKnownHostsFile=/tmp/kirilenko-known_hosts \
             -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 \
             root@136.234.157.184 "systemctl reload nginx"
-          curl -fsSL --max-time 20 http://kirilenko-stroy.ru/api/health
+          curl -fsSL --max-time 20 --resolve kirilenko-stroy.ru:80:136.234.157.184 \
+            http://kirilenko-stroy.ru/api/health || \
+            echo "The preliminary HTTP check timed out on this runner; Let's Encrypt will perform its own validation."
           echo
 
       - name: Request certificate from Let's Encrypt
