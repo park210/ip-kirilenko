@@ -26,7 +26,17 @@ jobs:
           fi
           printf '%s\n' "$VPS_SSH_KEY" > /tmp/kirilenko-deploy_key
           chmod 600 /tmp/kirilenko-deploy_key
-          ssh-keyscan -T 20 136.234.157.184 > /tmp/kirilenko-known_hosts
+          for attempt in 1 2 3; do
+            if ssh-keyscan -T 20 136.234.157.184 > /tmp/kirilenko-known_hosts && [[ -s /tmp/kirilenko-known_hosts ]]; then
+              break
+            fi
+            if [[ "$attempt" == "3" ]]; then
+              echo "Could not obtain the VPS SSH host key after three attempts."
+              exit 1
+            fi
+            echo "SSH host key scan failed; retrying after 15 seconds."
+            sleep 15
+          done
 
       - name: Check remaining certificate lifetime
         id: certificate
