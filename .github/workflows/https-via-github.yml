@@ -133,7 +133,6 @@ jobs:
           sudo certbot certonly --manual --preferred-challenges http \
             --manual-auth-hook /tmp/kirilenko-acme-auth.sh \
             --manual-cleanup-hook /tmp/kirilenko-acme-cleanup.sh \
-            --manual-public-ip-logging-ok \
             --server https://acme-v02.api.letsencrypt.org/directory \
             --cert-name kirilenko-stroy \
             -d kirilenko-stroy.ru -d www.kirilenko-stroy.ru \
