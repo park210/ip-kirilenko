@@ -146,7 +146,7 @@ jobs:
           sudo tar -C /etc/letsencrypt -czf /tmp/kirilenko-certificates.tar.gz \
             live/kirilenko-stroy archive/kirilenko-stroy
           sudo chmod 600 /tmp/kirilenko-certificates.tar.gz
-          cat /tmp/kirilenko-certificates.tar.gz | ssh \
+          sudo cat /tmp/kirilenko-certificates.tar.gz | ssh \
             -i /tmp/kirilenko-deploy_key \
             -o UserKnownHostsFile=/tmp/kirilenko-known_hosts \
             -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 -o ConnectionAttempts=3 \
