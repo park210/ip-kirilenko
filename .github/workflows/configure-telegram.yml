@@ -105,4 +105,4 @@ jobs:
             -o BatchMode=yes \
             -o ConnectTimeout=20 \
             root@179.252.221.156 \
-            "journalctl -u kirilenko-stroy.service -n 30 --no-pager; curl -sS --max-time 20 -o /dev/null -w 'Telegram HTTPS status: %{http_code}\\n' https://api.telegram.org/"
+            "journalctl -u kirilenko-stroy.service -n 12 --no-pager; readlink -f /etc/resolv.conf; sed -n '1,80p' /etc/resolv.conf; resolvectl status || true; ip route; getent ahostsv4 api.telegram.org || true; curl -sS --max-time 15 -o /dev/null -w 'Telegram DNS status: %{http_code}\\n' https://api.telegram.org/ || true; curl -sS --max-time 15 --resolve api.telegram.org:443:149.154.166.110 -o /dev/null -w 'Telegram direct status: %{http_code}\\n' https://api.telegram.org/ || true"
