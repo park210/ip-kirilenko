@@ -16,7 +16,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           cat > "$RUNNER_TEMP/site-fixes.b64" <<'END_OF_PATCH'
-          UEsDBBQAAAAIAC0Gh12K5mfLIQsAAIoaAAAJAAAAc2VydmVyLmpzrVnrchTHFf6vp2gmKpgNq9mVQHGyulAydgKJQBRSyj+EkGZ3
+          UEsDBBQAAAAIAAmph12K5mfLIQsAAIoaAAAJAAAAc2VydmVyLmpzrVnrchTHFf6vp2gmKpgNq9mVQHGyulAydgKJQBRSyj+EkGZ3
           e3fH7M4sM7NIynqrQMRACqq42ClXXLEpkz/JrwiQgri6ynmBmVfgCfII+c7pntlZXTCusi/STHef0+f6nXNGvrzccXxpGlUvlO4V
           I2dVPLfm1M3cxNAQHoNQyLW2L4NATAk/OayXDBxSZ9p22MgeoPf+bkM2WzLM7quV/gnfDuWs03LCfW4Zoc2RJu0SwVCt41ZCx3NF
           penM+PVOS7qh6dotmRPdISEUQ8etyjUwa/teBTws269fsXhxrqYOT+CsL8OO7+rD01OiKE4MUCyqnaNidEmURAcvNceV1YmhXmIc
@@ -54,12 +54,12 @@ jobs:
           /m7x8MSflC0WKbdbUxVqJNWBoh16l2zUsJAw+mPHPKXxgLgqlDMlRLmq34KpgFWr6fcHfWh6ir79UYemFyZ5XhroBvslKeE8BarR
           Y4ChPR9DH6svmVh4Ez0f+CCKKNApsE/Xs/voQVmlldgVgYmAu3qOTEqfl5c7GHjemcX75fB+vZ36OMviI8PiuygrEPoWsvkxpR51
           XZTLCsQ3dwd/0wkQxib9ZSDPfwpAxqXBkEjd9OrmyieyHKCRELZbVa0Of+FR9ChSwnMFfU8rFQrDXWLUKw13iW1vpf+R6T0+iiR3
-          rto+4B/zQuZvC3T14B8QQk9Il6BZpCipZKvKpnNF+uuWkQGX/wNQSwMEFAAAAAgALQaHXaL+BK8tAQAAGQIAAAwAAABwYWNrYWdl
+          rto+4B/zQuZvC3T14B8QQk9Il6BZpCipZKvKpnNF+uuWkQGX/wNQSwMEFAAAAAgACamHXaL+BK8tAQAAGQIAAAwAAABwYWNrYWdl
           Lmpzb251kU9KAzEYxfc9RZi1iR3wTxH0FK4Lw+RjGmcmGZJYlFLQuYB7d73BUBDbiuMVvtzIJK12XLjLe+8X3oNvMSIkkVkNyRVJ
           SqFFBbJU1FitHqnSHLRJTgIz9y+hZMBSNmbjvdtoMc9s+Gz1PUSLg8m1aOwBxhV2uHUtwVfcuCfc4Ae+4SfusKe4cq23etwS90yw
           dy1+ed3hOsTexXfs3IuXPe4IrsktVFDorN6X15mIFQa0X8fuDkv39cYnCy+DYTNtAygVB/KXjoPn/4cFWJrPMksF/4UG3oC0YI4l
           QZyaWpXAco94Yhm3gSyEhMG2QIdfN9fp5IhxaEBykLkYslxZkHHrNL1gZ+zypxoeGg3GxOScpYfjHAOq/Y1oJWoRF04nQ2YGVQ1D
-          P6wYLb8BUEsDBBQAAAAIAC0Gh11uaCuRpR4AAO58AAARAAAAcGFja2FnZS1sb2NrLmpzb27dfVmTqlq27nv9ih316nVJJ+KJWzcC
+          P6wYLb8BUEsDBBQAAAAIAAmph11uaCuRpR4AAO58AAARAAAAcGFja2FnZS1sb2NrLmpzb27dfVmTqlq27nv9ih316nVJJ+KJWzcC
           FBERkEYBH84NOukbaaQ5Ufu3XzQ7zZWuJJvad1U9ZCSTCR8wxphjjm5O/+dvf/zx91iP7L//1x9/D7zMC+04SIZ5kSXNMMksO8v/
           /r/O15y6Iy+Jz5eBP4AfwMPZMDGDQ3fP7rkXvpzP7GPpZXbenSiy0r6cS3Uz0J3Luf/p2t2Z56N+73C57s33uPRYdmrHlh2b3tUz
           HnqSwo5P51v+G0R/ID8mzzd1nXaddi+aX3rHP8ArxJfOYaYX9jD0Iq+4XIe9vs61w8i+7nvs+ufz29mx48WvXyxOrMtH/59/gNjz
@@ -164,10 +164,10 @@ jobs:
           GZor5eWhUkKm2piDEDa5yaAqVyGDli2gWSuSD4W5EaJ+MtLCjYdEBqY722A3w4jFZIdxZWs3G+4oBjkOu23B/IUlOY/bf37fpltn
           wI6K5399t9giOMpQ1gcLsLcb3XADdbuLAB8ry5NINrI7Tk6iPrKapBoRR9zYr5rZYHzYDuhW4NsIZ1rtqIk4LSWiawkZbNP70UY9
           /oW/JvpcVPZ9xt8DZEfHh4O+Bl6ISOloLuZ2kk2rNUqedtBALoUYhS022Pj7zqyYqoHjyqSxmzLhRgLrbb6Hy8mIFnikqgtzQSCG
-          kwob0RRhYXay2435/uLav53//vm3/wdQSwMEFAAAAAgALQaHXe9gEa6kAAAAywAAABIAAABwdWJsaWMvZmF2aWNvbi5zdmc9jkEO
+          kwob0RRhYXay2435/uLav53//vm3/wdQSwMEFAAAAAgACamHXe9gEa6kAAAAywAAABIAAABwdWJsaWMvZmF2aWNvbi5zdmc9jkEO
           gjAURPec4ue7hvbTVsRQFq5c4CGIICWpQqBpiae3aGIyi8nkzWSq1Q+wPe1r1Wicm8+MhRCyILJpGVjOOWeRQPBjHy7TppEDh6OM
           wjoBqJb+7iCMnTMaYwamHwfjfn6JOOUIj9FajQchRSs5sm9vbp2BTuONCiBpSk/SUp5GS9QIBYIsKaDyKk5NXoBQnpRJib//c51s
-          H6LY56r9Yp18AFBLAwQUAAAACAAtBoddup2oj4MIAABLFwAADgAAAHRlc3Qvc21va2UuY2pztVjbbttGGr7PU0yIwKDWEmk7CdrK
+          H6LY56r9Yp18AFBLAwQUAAAACAAJqYddup2oj4MIAABLFwAADgAAAHRlc3Qvc21va2UuY2pztVjbbttGGr7PU0yIwKDWEmk7CdrK
           sQuva7Rp6wNiAXthC/KYHEkTUzMsZ2RHUAVkg6I3WWD3eoGi2H2CNGgQJ63TV6BfYZ9k/znwIIm2kwBFjEga/ufD9//DgDMhERaC
           JBKtoYR8N6QJcR3GQ9I0x76QCQ2kU1u9FWjqMRIxPmNoMscQ9GkUduKEB0SIMgNnAamgJ6eEyRJhjGV/jkgdKhJLk3CuLFWnXkIE
           j06J2+mENGF4QOrI8bxC3oAHJy0SkV6CBxnPY07ZFIMiakhL5QWPtT23sBixAHWHLJCUMyQkTuQ+SU5J4p5R2c+k1tD4FkLWeq5j
@@ -196,13 +196,13 @@ jobs:
           725+0+k4tbyc1L1TaahN+QH69NUqxglcntVzT8A0JFWyPLMPFSIJ7PUffgVfWarldTq9lJUNg6Uxf6G0sfcQrv1g7BkW+v4d4Biu
           ciR0qgqiLMUzO4p+tcTCbdMlN3P1sbBm79MezNE6yofgdWxqh4ErN5YdqlSa12dVg32eS11RAKs+PRTqzeH/nl34H8S3EMnV44We
           XJ3tUfXg0NeP0AIexKtXtuuMQrXI7HC5fb3eKlQAdev+x20hqg843Cag9l1nb2N/vwn4CfcJu3vDpyoFjXnwXeOy3tuyfjeQAY++
-          am1/i4iAOoEFuY7ySgpJRIFuhLoRP3PMmwN9j/X0ayVXi9Yv5krW6EPzSJtavH60b2vW0DJIgmf/B1BLAwQUAAAACAAtBoddNTCd
+          am1/i4iAOoEFuY7ySgpJRIFuhLoRP3PMmwN9j/X0ayVXi9Yv5krW6EPzSJtavH60b2vW0DJIgmf/B1BLAwQUAAAACAAJqYddNTCd
           y10BAAA5AgAAFgAAAHRlc3QvbW9jay10ZWxlZ3JhbS5janNdkt9PwjAQx9/5Ky596iIO9HEEEyVooiKJkPi4lHFs1dI27S2GkP3v
           3jYw6Nv9+PZ7n15bOBsJXNCltso8IhUVTKE0bqNMumvTyWBwmXJXxYMtQGrraxqCtpq4eGwSmN7BcQBQdJ51MFxeUdC27LXJhJt6
           B5JbaSQVKH5oqqSoiHzMRiPldUposAxqn7pQjkSSdI5nz43bHtj0ebV8S70KEWU7PW3LnXmvcwZT40op8nw9f50/vd8v8sVy9pLn
           Aq76w7HD0ruD7O0B9kiV22bQsXmjSQoen3rnZTI8ado557hSca336Gpa6ZJXl8GD48HK9kixKyaduElOcAGpDhYsfsM7Rs+oKP/j
           gPvKgEKNQ5bH2lAGR4aLUZWYawa8gYYdh3AG50VSHTO4HY9/2VBtMcT2pJg5S2jpen3wKDIQyvPlCkXa2dFndFZAc4JsGdv4RPnn
-          T1w+NgubyeAHUEsDBBQAAAAIAC0Gh13dYIT4KwYAABcOAAAWAAAAZGVwbG95L3NldHVwLXVidW50dS5zaKVXbW/bVBT+7l9xZsrS
+          T1w+NgubyeAHUEsDBBQAAAAIAAmph13dYIT4KwYAABcOAAAWAAAAZGVwbG95L3NldHVwLXVidW50dS5zaKVXbW/bVBT+7l9xZsrS
           AtdOuzdolU3dmq4RW1K1HUJqS+TYN40X+17jaycNDNSVgYSGmMQXPo9fUJVNdBstf8H5R5x77SROk2obfGhqn3ve73l5/MElMxah
           2XCZSVkHGpZoaYJGQMo05hC4AW1arqdpy+vr9Qeb5Y2S3nZD16OszXVFXKkgzeRBZA4PiIhC3tO1jfJ6raS3oigQi6a550atuGHY
           3DcDK2wvzBdNNyBDIQPPda1c/aK+WrlXRpU0ss+rNNBFXVup3V+uVHOOZIdhrGua24TtbdBnvi0/qKx8pwNhFIqwu7sEUYsyDYDa
@@ -224,17 +224,17 @@ jobs:
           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
-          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
+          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
-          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
+          NXKsXQyeoZWnYMxovWALPzuRy9aK6lVgF1ieMZBVZrIzIqTJFftXGyGMOYidsgz14yDbYFjPQsQeP/UFUEsDBBQAAAAIAAmph11x
           x0z2hAEAAB0DAAAhAAAAZGVwbG95L2tpcmlsZW5rby1zdHJveS5uZ2lueC5jb25mjZJNb9swDIbv+RU8+DbYctIWG2zsOmy3YqcC
           +xA0mYm1yJIgMrHdofvtk/O1zC2KyYAhkc9LUa9EGPcY4dcC0rCGGB28K+vr5Zeq+ladY3TgpVMdwtZEY9FtfU4c/VjEHfR9XzwP
           14uDVluDjmWnBvnDN6Mk84iwutue0ptHE8C7+rKQPAYkYBxYaCJQIVijFRvvxE+1V6SjCfxvmLwD06kNCtpv3gydPRW3/kjA998g
           ih6tzbfO904o3WGuW2VTy0l1cmIa0XsGsVdRpFMJi0zodBwD1xekwbXaWT40euwzWGXcX4DjKNfJDYJsFw28vy1vj8mnWVvXG4fo
           h1EGlY7cModKiOXqbVGmb1ndlGVZz8gJkulWaCq0LJbzPCHLFlWT7vmjJ4asTf9XoIf8Myqbf7qHLGLnGaVqmviq4IOPvYoNNtMM
-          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
+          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
@@ -242,15 +242,15 @@ jobs:
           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
-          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
+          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
           AAAA
           END_OF_PATCH
@@ -272,8 +272,8 @@ jobs:
           fi
           printf '%s\n' "$VPS_SSH_KEY" > "$RUNNER_TEMP/deploy_key"
           chmod 600 "$RUNNER_TEMP/deploy_key"
-          ssh-keyscan -T 20 136.234.157.184 > "$RUNNER_TEMP/known_hosts"
-          ssh -i "$RUNNER_TEMP/deploy_key"             -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts"             -o StrictHostKeyChecking=yes             -o BatchMode=yes             -o ConnectTimeout=20             root@136.234.157.184 "hostname && whoami"
+          ssh-keyscan -T 20 179.252.221.156 > "$RUNNER_TEMP/known_hosts"
+          ssh -i "$RUNNER_TEMP/deploy_key"             -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts"             -o StrictHostKeyChecking=yes             -o BatchMode=yes             -o ConnectTimeout=20             root@179.252.221.156 "hostname && whoami"
 
       - name: Verify public HTTP before HTTPS
         shell: bash
@@ -287,8 +287,8 @@ jobs:
         run: |
           set -Eeuo pipefail
           tar -czf "$RUNNER_TEMP/website.tar.gz"             --exclude=.git             --exclude=.github             -C "$GITHUB_WORKSPACE" .
-          cat "$RUNNER_TEMP/website.tar.gz" | ssh             -i "$RUNNER_TEMP/deploy_key"             -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts"             -o StrictHostKeyChecking=yes             -o BatchMode=yes             -o ConnectTimeout=20             root@136.234.157.184             "mkdir -p /opt/kirilenko-stroy && tar -xzf - -C /opt/kirilenko-stroy"
-          ssh -i "$RUNNER_TEMP/deploy_key"             -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts"             -o StrictHostKeyChecking=yes             -o BatchMode=yes             -o ConnectTimeout=20             root@136.234.157.184 'bash -s' <<'REMOTE_SCRIPT'
+          cat "$RUNNER_TEMP/website.tar.gz" | ssh             -i "$RUNNER_TEMP/deploy_key"             -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts"             -o StrictHostKeyChecking=yes             -o BatchMode=yes             -o ConnectTimeout=20             root@179.252.221.156             "mkdir -p /opt/kirilenko-stroy && tar -xzf - -C /opt/kirilenko-stroy"
+          ssh -i "$RUNNER_TEMP/deploy_key"             -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts"             -o StrictHostKeyChecking=yes             -o BatchMode=yes             -o ConnectTimeout=20             root@179.252.221.156 'bash -s' <<'REMOTE_SCRIPT'
           set -Eeuo pipefail
           if [[ ! -f /etc/kirilenko-stroy.env ]]; then
             umask 077
