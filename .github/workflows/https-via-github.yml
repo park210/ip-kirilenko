@@ -139,19 +139,22 @@ jobs:
             --non-interactive --agree-tos --register-unsafely-without-email --no-eff-email
 
       - name: Install certificate and HTTPS configuration
-        if: steps.certificate.outputs.needed == 'true'
         shell: bash
+        env:
+          CERTIFICATE_NEEDED: ${{ steps.certificate.outputs.needed }}
         run: |
           set -Eeuo pipefail
-          sudo tar -C /etc/letsencrypt -czf /tmp/kirilenko-certificates.tar.gz \
-            live/kirilenko-stroy archive/kirilenko-stroy
-          sudo chmod 600 /tmp/kirilenko-certificates.tar.gz
-          sudo cat /tmp/kirilenko-certificates.tar.gz | ssh \
-            -i /tmp/kirilenko-deploy_key \
-            -o UserKnownHostsFile=/tmp/kirilenko-known_hosts \
-            -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 -o ConnectionAttempts=3 \
-            root@179.252.221.156 \
-            "set -Eeuo pipefail; tar -xzf - -C /etc/letsencrypt; openssl x509 -in /etc/letsencrypt/live/kirilenko-stroy/fullchain.pem -noout -subject -issuer -dates"
+          if [[ "$CERTIFICATE_NEEDED" == "true" ]]; then
+            sudo tar -C /etc/letsencrypt -czf /tmp/kirilenko-certificates.tar.gz \
+              live/kirilenko-stroy archive/kirilenko-stroy
+            sudo chmod 600 /tmp/kirilenko-certificates.tar.gz
+            sudo cat /tmp/kirilenko-certificates.tar.gz | ssh \
+              -i /tmp/kirilenko-deploy_key \
+              -o UserKnownHostsFile=/tmp/kirilenko-known_hosts \
+              -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 -o ConnectionAttempts=3 \
+              root@179.252.221.156 \
+              "set -Eeuo pipefail; tar -xzf - -C /etc/letsencrypt; openssl x509 -in /etc/letsencrypt/live/kirilenko-stroy/fullchain.pem -noout -subject -issuer -dates"
+          fi
           ssh -i /tmp/kirilenko-deploy_key \
             -o UserKnownHostsFile=/tmp/kirilenko-known_hosts \
             -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 -o ConnectionAttempts=3 \
