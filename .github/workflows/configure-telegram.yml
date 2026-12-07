@@ -94,3 +94,15 @@ jobs:
             -H 'Content-Type: application/json' \
             --data '{"customer":{"name":"Тест настройки","phone":"+79990000000","address":"Тестовый адрес, не обрабатывать","comment":"Автоматическая проверка после настройки VPS. Это не реальный заказ."},"items":[{"name":"Песок — Вознесеновка","quantity":1}]}'
           echo
+
+      - name: Read Telegram delivery diagnostics
+        if: failure()
+        shell: bash
+        run: |
+          ssh -i "$RUNNER_TEMP/deploy_key" \
+            -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" \
+            -o StrictHostKeyChecking=yes \
+            -o BatchMode=yes \
+            -o ConnectTimeout=20 \
+            root@179.252.221.156 \
+            "journalctl -u kirilenko-stroy.service -n 30 --no-pager; curl -sS --max-time 20 -o /dev/null -w 'Telegram HTTPS status: %{http_code}\\n' https://api.telegram.org/"
