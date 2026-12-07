@@ -22,7 +22,7 @@ jobs:
           fi
           printf '%s\n' "$VPS_SSH_KEY" > "$RUNNER_TEMP/deploy_key"
           chmod 600 "$RUNNER_TEMP/deploy_key"
-          ssh-keyscan -T 20 136.234.157.184 > "$RUNNER_TEMP/known_hosts"
+          ssh-keyscan -T 20 179.252.221.156 > "$RUNNER_TEMP/known_hosts"
 
           if [[ -z "$TELEGRAM_ADMIN_CHAT_ID" ]]; then
             TELEGRAM_ADMIN_CHAT_ID="$(python3 - <<'PY'
@@ -77,13 +77,13 @@ jobs:
             -o BatchMode=yes \
             -o ConnectTimeout=20 \
             "$RUNNER_TEMP/kirilenko-stroy.env" \
-            root@136.234.157.184:/etc/kirilenko-stroy.env
+            root@179.252.221.156:/etc/kirilenko-stroy.env
           ssh -i "$RUNNER_TEMP/deploy_key" \
             -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" \
             -o StrictHostKeyChecking=yes \
             -o BatchMode=yes \
             -o ConnectTimeout=20 \
-            root@136.234.157.184 \
+            root@179.252.221.156 \
             "chmod 600 /etc/kirilenko-stroy.env && chown root:root /etc/kirilenko-stroy.env && systemctl restart kirilenko-stroy.service && systemctl is-active kirilenko-stroy.service"
 
       - name: Send clearly marked test order
