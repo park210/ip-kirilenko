@@ -1,0 +1,79 @@
+name: Read-only security audit
+
+on:
+  workflow_dispatch:
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Inspect VPS without changing configuration
+        shell: bash
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          set -Eeuo pipefail
+          if [[ -z "$VPS_SSH_KEY" ]]; then
+            echo "The VPS_SSH_KEY repository secret is missing."
+            exit 1
+          fi
+          printf '%s\n' "$VPS_SSH_KEY" > "$RUNNER_TEMP/audit_key"
+          chmod 600 "$RUNNER_TEMP/audit_key"
+          ssh-keyscan -T 20 179.252.221.156 > "$RUNNER_TEMP/known_hosts"
+          ssh -i "$RUNNER_TEMP/audit_key" \
+            -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" \
+            -o StrictHostKeyChecking=yes \
+            -o BatchMode=yes \
+            -o ConnectTimeout=20 \
+            root@179.252.221.156 'bash -s' <<'REMOTE'
+          set -Eeuo pipefail
+          echo '=== IDENTITY AND OS ==='
+          hostname
+          . /etc/os-release && printf '%s %s\n' "$NAME" "$VERSION_ID"
+          uname -r
+          echo '=== LISTENING SOCKETS ==='
+          ss -tulpen
+          echo '=== FIREWALL ==='
+          ufw status verbose || true
+          command -v fail2ban-client >/dev/null && fail2ban-client status || echo 'fail2ban: not installed'
+          echo '=== SSH EFFECTIVE SETTINGS ==='
+          sshd -T | grep -E '^(permitrootlogin|passwordauthentication|pubkeyauthentication|kbdinteractiveauthentication|challengeresponseauthentication|x11forwarding|allowtcpforwarding|maxauthtries|logingracetime) '
+          stat -c '%a %U:%G %n' /etc/ssh/sshd_config
+          find /etc/ssh/sshd_config.d -maxdepth 1 -type f -printf '%m %u:%g %p\n' 2>/dev/null || true
+          echo '=== LOCAL ACCOUNTS AND KEY FINGERPRINTS ==='
+          awk -F: '$7 !~ /(nologin|false)$/ {print $1 ":" $6 ":" $7}' /etc/passwd
+          while IFS= read -r keyfile; do
+            stat -c '%a %U:%G %n' "$keyfile"
+            ssh-keygen -lf "$keyfile" || true
+          done < <(find /root /home -maxdepth 3 -type f -name authorized_keys 2>/dev/null)
+          echo '=== ENVIRONMENT FILE METADATA ONLY ==='
+          stat -c '%a %U:%G %s bytes %n' /etc/kirilenko-stroy.env
+          echo '=== SERVICES ==='
+          systemctl is-active kirilenko-stroy.service nginx ssh cron
+          systemctl is-enabled kirilenko-stroy.service nginx ssh cron
+          systemctl cat kirilenko-stroy.service
+          systemctl --no-pager --plain --type=service --state=running
+          echo '=== APPLICATION FILES, EXCLUDING DEPENDENCIES ==='
+          find /opt/kirilenko-stroy -path '*/node_modules' -prune -o -type f -printf '%m %u:%g %s %p\n' | sort
+          echo '=== POSSIBLE ORDER OR DATABASE FILES OUTSIDE APPLICATION ==='
+          find /var/lib /var/tmp /tmp /root /home -xdev -type f \( -iname '*.sqlite' -o -iname '*.sqlite3' -o -iname '*.db' -o -iname '*order*' -o -iname '*request*' -o -iname '*backup*' \) -printf '%m %u:%g %s %p\n' 2>/dev/null | head -100
+          echo '=== BACKUP NAMES AND SIZES ONLY ==='
+          find /var/backups /opt /root /home -xdev -type f \( -iname '*.zip' -o -iname '*.tar' -o -iname '*.tar.gz' -o -iname '*.tgz' -o -iname '*.dump' \) -printf '%s %p\n' 2>/dev/null | head -100
+          echo '=== NGINX EFFECTIVE CONFIGURATION ==='
+          nginx -T 2>&1
+          echo '=== LOG RETENTION CONFIGURATION ==='
+          grep -RHE '^[[:space:]]*(SystemMaxUse|SystemKeepFree|SystemMaxFileSize|MaxRetentionSec|MaxFileSec|Compress|Storage)=' /etc/systemd/journald.conf /etc/systemd/journald.conf.d 2>/dev/null || true
+          journalctl --disk-usage
+          find /etc/logrotate.conf /etc/logrotate.d -maxdepth 2 -type f -print -exec sed -n '1,180p' {} \; 2>/dev/null
+          echo '=== APPLICATION LOG PII MARKER COUNTS ONLY ==='
+          printf 'Telegram errors: '
+          journalctl -u kirilenko-stroy.service --no-pager | grep -c 'Telegram sendMessage failed' || true
+          printf 'Request-body-like entries: '
+          journalctl -u kirilenko-stroy.service --no-pager | grep -Eic '(customer|address|phone|comment|items)' || true
+          echo '=== AUTOMATIC UPDATES AND TIMERS ==='
+          systemctl is-enabled unattended-upgrades 2>/dev/null || true
+          systemctl list-timers --all --no-pager --plain
+          echo '=== TLS CERTIFICATE METADATA ==='
+          certbot certificates 2>/dev/null | sed -E 's/(Domains:).*/\1 [configured site domains]/' || true
+          REMOTE
