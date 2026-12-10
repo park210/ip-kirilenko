@@ -23,6 +23,13 @@ jobs:
           printf '%s\n' "$VPS_SSH_KEY" > "$RUNNER_TEMP/deploy_key"
           chmod 600 "$RUNNER_TEMP/deploy_key"
           ssh-keyscan -T 20 179.252.221.156 > "$RUNNER_TEMP/known_hosts"
+          ssh -i "$RUNNER_TEMP/deploy_key" \
+            -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" \
+            -o StrictHostKeyChecking=yes \
+            -o BatchMode=yes \
+            -o ConnectTimeout=20 \
+            root@179.252.221.156 \
+            "cp -n /etc/hosts /etc/hosts.before-telegram-route && sed -i '/api\.telegram\.org/d' /etc/hosts && printf '149.154.167.220 api.telegram.org\n' >> /etc/hosts && getent hosts api.telegram.org"
 
           if [[ -z "$TELEGRAM_ADMIN_CHAT_ID" ]]; then
             TELEGRAM_ADMIN_CHAT_ID="$(python3 - <<'PY'
