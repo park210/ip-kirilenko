@@ -110,6 +110,7 @@ jobs:
           resolvectl status || true
           curl -sS --connect-timeout 5 --max-time 8 -o /dev/null -w 'Cloudflare direct: %{http_code}\n' https://1.1.1.1/ || true
           curl -sS --connect-timeout 5 --max-time 8 --resolve api.telegram.org:443:149.154.166.110 -o /dev/null -w 'Telegram direct: %{http_code}\n' https://api.telegram.org/ || true
+          curl -sS --connect-timeout 5 --max-time 8 --resolve api.telegram.org:443:149.154.167.220 -o /dev/null -w 'Telegram alternate: %{http_code}\n' https://api.telegram.org/ || true
           python3 - <<'PY'
           import socket
 
